@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mamuric7 Telecommunications Corporation FTTH Network</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+     
+
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        #map {
+            width: 100%;
+            height: 550px;
+        }
+        
+        .map-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #502c2e;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .blue-marker {
+            filter: hue-rotate(0deg) brightness(0.8) saturate(5);
+        }
+        
+        .red-marker {
+            filter: hue-rotate(135deg) saturate(2);
+        }
+        
+        .legend {
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+        
+        .legend-item {
+            margin-bottom: 5px;
+        }
+        
+        .legend-color {
+            display: inline-block;
+            width: 20px;
+            height: 3px;
+            margin-right: 5px;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="map-container">
+        <h1>M7 FTTH Interactive Map</h1>
+        
+        <div class="controls">
+            <button id="zoomIn">Zoom In</button>
+            <button id="zoomOut">Zoom Out</button>
+            <button id="centerMap">Center Map</button>
+        </div>
+        
+        <div id="map"></div>
+    </div>
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    
+        <!-- Connecting the Marker-Manager.js -->
+    <script src="marker-manager.js">
+    </script>
+
+    <script>
+
+    // Initialize the marker manager
+        let markerManager;
+
+        // Wait for the map and icons to be ready, then initialize
+        setTimeout(() => {
+            markerManager = new MarkerManager(map, redIcon, blueIcon);
+        }, 100);
+
+    const mamuricCoords = {
+        latitude: 16.518476, longitude: 121.183854,name: "Mamuric7 Telecommunications Corporation"
+    };
+
+    const LPs = [
+        { latitude: 16.525259, longitude: 121.199148, name: "LP1" },
+        { latitude: 16.532549, longitude: 121.219744, name: "LP2" },
+        { latitude: 16.53549,  longitude: 121.226184, name: "LP3" },
+        { latitude: 16.541695, longitude: 121.234847, name: "LP4" },
+        { latitude: 16.518547, longitude: 121.215545, name: "LP5" },
+        { latitude: 16.51525,  longitude: 121.220486, name: "LP6" }
+    ];
+
+    const QLPs = [
+        { latitude: 16.509802, longitude: 121.206746, name: "LP1"},
+        { latitude: 16.496089, longitude: 121.209138, name: "LP2"},
+        { latitude: 16.501979, longitude: 121.229599, name: "LP3"},
+        { latitude: 16.50888, longitude: 121.254704, name: "LP4"},
+        { latitude: 16.498751, longitude: 121.26924, name: "LP5"},
+        { latitude: 16.498864, longitude: 121.278852, name: "LP6"},
+        { latitude: 16.49361, longitude: 121.294024, name: "LP7"}
+    ];
+
+    const SLPs = [
+        { latitude: 16.51685814, longitude: 121.1839776, name: "LP1"},
+        { latitude: 16.51833215, longitude: 121.1890034, name: "LP2"}, 
+        { latitude: 16.52299982, longitude: 121.1879857, name: "LP3"},
+        { latitude: 16.5120984, longitude: 121.1859844, name: "LP4"},
+        { latitude: 16.51752101, longitude: 121.1809167, name: "LP5"},   
+        { latitude: 16.5126008, longitude: 121.178102, name: "LP6"},
+        { latitude: 16.51600342, longitude: 121.1770153, name: "LP7"},
+        { latitude: 16.52070505, longitude: 121.1802089, name: "LP8"},
+        { latitude: 16.52027208, longitude: 121.1757704, name: "LP9"},
+        { latitude: 16.52302977, longitude: 121.1813381, name: "LP10"},
+        { latitude: 16.52524115, longitude: 121.1824277, name: "LP11"}
+    ];
+
+    const BLPs = [
+        {latitude:16.49062422,	longitude:121.1611941, name: "LP1"},
+        {latitude:16.48769502,	longitude:121.1577228, name: "LP2"},
+        {latitude:16.48423084,	longitude:121.1520126, name: "LP3"},
+        {latitude:16.48651,	longitude:121.1491079, name: "LP4"},
+        {latitude:16.48050763,	longitude:121.1500043, name: "LP5"},
+        {latitude:16.48118344,	longitude:121.1463575, name: "LP6"},
+        {latitude:16.47801145,	longitude:121.1455887, name: "LP7"},
+    ]
+
+    const NP1s = [
+        { latitude: 16.52525268, longitude: 121.1989671, name: "NP1-1" },
+        { latitude: 16.523514, longitude: 121.199886, name: "NP1-2" },
+        { latitude: 16.522241, longitude: 121.200195, name: "NP1-3" },
+        { latitude: 16.525434, longitude: 121.20111,  name: "NP1-4" },
+        { latitude: 16.524793, longitude: 121.206337, name: "NP1-5" },
+        { latitude: 16.527846, longitude: 121.208553, name: "NP1-6" }
+    ];
+
+    const NP2s = [
+        { latitude: 16.53059561, longitude: 121.215016, name: "NP2-1" },
+        { latitude: 16.531607, longitude: 121.216941, name: "NP2-2" },
+        { latitude: 16.532261, longitude: 121.219269, name: "NP2-3" },
+        { latitude: 16.526957, longitude: 121.22156, name: "NP2-4" },
+        { latitude: 16.532874, longitude: 121.220477, name: "NP2-5" },
+        { latitude: 16.532919, longitude: 121.220919, name: "NP2-6" },
+        { latitude: 16.533687, longitude: 121.222674, name: "NP2-7" },
+        { latitude: 16.534048, longitude: 121.223726, name: "NP2-8" }
+    ];
+
+    const NP3s = [
+        { latitude: 16.53379705, longitude: 121.2230297, name: "NP3-1"},
+        { latitude: 16.534877, longitude: 121.225213, name: "NP3-2"},
+        { latitude: 16.535063, longitude: 121.226531, name: "NP3-3"},
+        { latitude: 16.536432, longitude: 121.22738, name: "NP3-4"},
+        { latitude: 16.536936, longitude: 121.22785, name: "NP3-5"},
+        { latitude: 16.537901, longitude: 121.229263, name: "NP3-6"},
+        { latitude: 16.538387, longitude: 121.229873, name: "NP3-7"}
+    ];
+
+    const NP4s = [
+        { latitude: 16.538901,longitude: 121.230537,name: "NP4-1"},
+        { latitude: 16.539306,longitude: 121.231121,name: "NP4-2"},
+        { latitude: 16.54035,longitude: 121.232607,name: "NP4-3"},
+        { latitude: 16.540663,longitude: 121.233149,name: "NP4-4"},
+        { latitude: 16.541596,longitude: 121.234638,name: "NP4-5"},
+        { latitude: 16.545294,longitude: 121.238255,name: "NP4-6"},
+        { latitude: 16.543078,longitude: 121.241262,name: "NP4-7"},
+        { latitude: 16.544549,longitude: 121.243454,name: "NP4-8"}
+    ];
+
+    const NP5s = [
+        { latitude: 16.517794,longitude: 121.218376,name: "NP5-1"},
+        { latitude: 16.519405,longitude: 121.219036,name: "NP5-2"},
+        { latitude: 16.518459,longitude: 121.215587,name: "NP5-3"},
+        { latitude: 16.519945,longitude: 121.215862,name: "NP5-4"},
+        { latitude: 16.520546,longitude: 121.212766,name: "NP5-5"},
+        { latitude: 16.522254,longitude: 121.210283,name: "NP5-6"}
+    ];
+
+    const NP6s = [
+        { latitude: 16.544549, longitude: 121.243454, name: "NP6-1"},
+        { latitude: 16.522063, longitude: 121.226045, name: "NP6-2"},
+        { latitude: 16.51997, longitude: 121.224785, name: "NP6-3"},
+        { latitude: 16.518245, longitude: 121.223679, name: "NP6-4"},
+        { latitude: 16.514983, longitude: 121.22072, name: "NP6-5"},
+        { latitude: 16.515857, longitude: 121.219537, name: "NP6-6"},
+        { latitude: 16.514083, longitude: 121.218712, name: "NP6-7"},
+        { latitude: 16.514083, longitude: 121.218712, name: "NP6-8"}
+    ];
+
+    const QNP1s = [
+        { latitude: 16.50477363, longitude: 121.2153676, name: "NP1-1"},
+        { latitude: 16.50193977, longitude: 121.2178336, name: "NP1-2"},
+        { latitude: 16.501374, longitude: 121.2194, name: "NP1-3"},
+        { latitude: 16.498081, longitude: 121.226101, name: "NP1-4"},
+        { latitude: 16.496199, longitude: 121.227312, name: "NP1-5"},
+        { latitude: 16.501265, longitude: 121.228502, name: "NP1-6"},
+        { latitude: 16.50348686, longitude: 121.2309998, name: "NP1-7"}
+    ];
+
+    const QNP2s = [
+        { latitude: 16.495863, longitude: 121.209049, name: "NP2-1"},
+        { latitude: 16.495324, longitude: 121.207156, name: "NP2-2"},
+        { latitude: 16.495994, longitude: 121.206533, name: "NP2-3"},
+        { latitude: 16.493272, longitude: 121.203239, name: "NP2-4"},
+        { latitude: 16.48845741, longitude: 121.2104003, name: "NP2-5"},
+        { latitude: 16.48483, longitude: 121.213845, name: "NP2-6"},
+        { latitude: 16.479546, longitude: 121.215654, name: "NP2-7"}
+    ];
+
+    const QNP3s = [
+        { latitude: 16.500097, longitude: 121.236326, name: "NP3-1"},
+        { latitude: 16.498742, longitude: 121.239239, name: "NP3-2"},
+        { latitude: 16.499255, longitude: 121.239322, name: "NP3-3"},
+        { latitude: 16.500391, longitude: 121.242511, name: "NP3-4"},
+        { latitude: 16.5074, longitude: 121.235474, name: "NP3-5"},
+        { latitude: 16.507713, longitude: 121.235828, name: "NP3-6"}
+    ];
+
+    const QNP4s = [
+        { latitude: 16.512233, longitude: 121.249162, name: "NP4-1"},
+        { latitude: 16.512236, longitude: 121.249636, name: "NP4-2"},
+        { latitude: 16.512197, longitude: 121.250313, name: "NP4-3"},
+        { latitude: 16.510538, longitude: 121.25269, name: "NP4-4"},
+        { latitude: 16.50888, longitude: 121.254704, name: "NP4-5"},
+        { latitude: 16.507189, longitude: 121.259184, name: "NP4-6"},
+        { latitude: 16.51109623, longitude: 121.2646391, name: "NP4-7"}
+    ];
+
+    const QNP5s = [
+        { latitude: 16.500436, longitude: 121.265777, name: "NP5-1"},
+        { latitude: 16.499509, longitude: 121.26612, name: "NP5-2"},
+        { latitude: 16.497865, longitude: 121.269309, name: "NP5-3"},
+        { latitude: 16.49778559, longitude: 121.2703867, name: "NP5-4"},
+        { latitude: 16.498751, longitude: 121.26924, name: "NP5-5"},
+        { latitude: 16.498314, longitude: 121.271589, name: "NP5-6"},
+        { latitude: 16.498307, longitude: 121.272404, name: "NP5-7"},
+        { latitude: 16.497973, longitude: 121.273787, name: "NP5-8"}
+    ];
+
+    const QNP6s = [
+        { latitude: 16.497594, longitude: 121.275882, name: "NP6-1"},
+        { latitude: 16.49776417, longitude: 121.2765722, name: "NP6-2"},
+        { latitude: 16.49801546, longitude: 121.2778738, name: "NP6-3"},
+        { latitude: 16.498864, longitude: 121.278852, name: "NP6-4"},
+        { latitude: 16.498228, longitude: 121.282859, name: "NP6-5"},
+        { latitude: 16.49834699, longitude: 121.2834741, name: "NP6-6"},
+        { latitude: 16.498611, longitude: 121.284333, name: "NP6-7"},
+        { latitude: 16.49832531, longitude: 121.2880135, name: "NP6-8"}
+    ];
+
+    const QNP7s = [
+        { latitude: 16.4940029, longitude: 121.2937742, name: "NP7-1"},
+        { latitude: 16.49361, longitude: 121.294024, name: "NP7-2"},
+        { latitude: 16.492932, longitude: 121.293378, name: "NP7-3"},
+        { latitude: 16.492524, longitude: 121.291483, name: "NP7-4"},
+        { latitude: 16.49407, longitude: 121.29632, name: "NP7-5"},
+        { latitude: 16.49158729, longitude: 121.2999412, name: "NP7-6"},
+        { latitude: 16.489742, longitude: 121.303892, name: "NP7-7"}
+    ];
+
+    const BNP1s = [
+        { latitude: 16.49176733, longitude: 121.162561, name: "BNP1-1"},
+        { latitude: 16.49305289, longitude: 121.1638264, name: "BNP1-2"},
+        { latitude: 16.48972795, longitude: 121.1622373, name: "BNP1-3"},
+        { latitude: 16.48936187, longitude: 121.1637052, name: "BNP1-4"},
+        { latitude: 16.4878927, longitude: 121.1642426, name: "BNP1-5"},
+        { latitude: 16.48956535, longitude: 121.1599708, name: "BNP1-6"},
+        { latitude: 16.49022215, longitude: 121.1585762, name: "BNP1-7"},
+        { latitude: 16.48711713, longitude: 121.1618751, name: "BNP1-8"}
+    ];
+
+    const BNP2s = [
+        { latitude: 16.48875675, longitude: 121.1591127, name: "BNP2-1"},
+        { latitude: 16.48679931, longitude: 121.1582631, name: "BNP2-2"},
+        { latitude: 16.48469679, longitude: 121.1600819, name: "BNP2-3"},
+        { latitude: 16.48258887, longitude: 121.1572461, name: "BNP2-4"},
+        { latitude: 16.48446154, longitude: 121.1569491, name: "BNP2-5"},
+        { latitude: 16.4863689, longitude: 121.1562412, name: "BNP2-6"},
+        { latitude: 16.48534585, longitude: 121.1558454, name: "BNP2-7"},
+        { latitude: 16.48623616, longitude: 121.1580074, name: "BNP2-8"}
+    ];
+
+     const BNP3s = [
+        { latitude: 16.48361437, longitude: 121.1528518, name: "BNP3-1"},
+        { latitude: 16.48514352, longitude: 121.1518381, name: "BNP3-2"},
+        { latitude: 16.48390985, longitude: 121.1536132, name: "BNP3-3"},
+        { latitude: 16.48502856, longitude: 121.1537309, name: "BNP3-4"},
+        { latitude: 16.48291033, longitude: 121.1504278, name: "BNP3-5"},
+        { latitude: 16.48176378, longitude: 121.1522337, name: "BNP3-6"},
+        { latitude: 16.4819297, longitude: 121.1537982, name: "BNP3-7"},
+        { latitude: 16.48343701, longitude: 121.1537502, name: "BNP3-8"}
+    ];
+
+    const BNP4s = [
+        { latitude: 16.48680384, longitude: 121.1493166, name: "BNP4-1"},
+        { latitude: 16.48611121, longitude: 121.1511768, name: "BNP4-2"},
+        { latitude: 16.48484962, longitude: 121.1492369, name: "BNP4-3"},
+        { latitude: 16.48507417, longitude: 121.1510373, name: "BNP4-4"},
+        { latitude: 16.48656409, longitude: 121.1476234, name: "BNP4-5"},
+        { latitude: 16.48648632, longitude: 121.1461384, name: "BNP4-6"},
+        { latitude: 16.48679545, longitude: 121.1448719, name: "BNP4-7"},
+        { latitude: 16.48555885, longitude: 121.1455747, name: "BNP4-8"}
+    ];
+
+    const BNP5s = [
+        { latitude: 16.48049463, longitude: 121.1508674, name: "BNP5-1"},
+        { latitude: 16.48069683, longitude: 121.1525702, name: "BNP5-2"},
+        { latitude: 16.4818532, longitude: 121.150492, name: "BNP5-3"},
+        { latitude: 16.48065644, longitude: 121.1488704, name: "BNP5-4"},
+        { latitude: 16.48035071, longitude: 121.1498076, name: "BNP5-5"},
+        { latitude: 16.47870312, longitude: 121.1482227, name: "BNP5-6"},
+        { latitude: 16.47923363, longitude: 121.15112, name: "BNP5-7"},
+        { latitude: 16.47760388, longitude: 121.1481897, name: "BNP5-8"}
+    ];
+
+    const BNP6s = [
+        { latitude: 16.48096447, longitude: 121.1467698, name: "BNP6-1"},
+        { latitude: 16.48217039, longitude: 121.1471136, name: "BNP6-2"},
+        { latitude: 16.48327682, longitude: 121.1479604, name: "BNP6-3"},
+        { latitude: 16.48409505, longitude: 121.1480568, name: "BNP6-4"},
+        { latitude: 16.48590334, longitude: 121.1475897, name: "BNP6-5"},
+        { latitude: 16.48284819, longitude: 121.144929, name: "BNP6-6"},
+        { latitude: 16.48306287, longitude: 121.1435196, name: "BNP6-7"},
+        { latitude: 16.48300203, longitude: 121.1424367, name: "BNP6-8"}
+    ];
+
+    const BNP7s = [
+        { latitude: 16.47744044, longitude: 121.1466702, name: "BNP7-1"},
+        { latitude: 16.47861142, longitude: 121.1490387, name: "BNP7-2"},
+        { latitude: 16.4766, longitude: 121.1462668, name: "BNP7-3"},
+        { latitude: 16.47844689, longitude: 121.1465472, name: "BNP7-4"},
+        { latitude: 16.48001898, longitude: 121.1473765, name: "BNP7-5"},
+        { latitude: 16.47681697, longitude: 121.1447645, name: "BNP7-6"},
+        { latitude: 16.47544953, longitude: 121.1432943, name: "BNP7-7"}
+    ];
+
+    const map = L.map('map').setView([mamuricCoords.latitude, mamuricCoords.longitude], 15);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const redIcon = L.icon({
+        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+        shadowSize: [41, 41],
+        className: 'red-marker'
+    });
+
+    const blueIcon = L.icon({
+        iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+        iconSize: [20, 32],
+        iconAnchor: [10, 32],
+        popupAnchor: [1, -28],
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+        shadowSize: [41, 41],
+        className: 'blue-marker'
+    });
+
+    const greyIcon = L.icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-grey.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+    shadowSize: [41, 41],
+    className: 'grey-marker'
+    });
+
+
+
+    function createRedMarker(lat, lng) {
+        return L.marker([lat, lng], { icon: redIcon });
+    }
+
+    function createBlueMarker(lat, lng) {
+        return L.marker([lat, lng], { icon: blueIcon });
+    }
+
+    function createGreyMarker(lat, lng) {
+        return L.marker([lat, lng], {icon: greyIcon});
+    }
+
+    const mamuricMarker = createGreyMarker(mamuricCoords.latitude, mamuricCoords.longitude).addTo(map);
+    mamuricMarker.bindPopup(`<b>${mamuricCoords.name}</b><br>Lat: ${mamuricCoords.latitude}<br>Long: ${mamuricCoords.longitude}`).openPopup();
+
+    // Create markers for all points
+    const lpMarkers = {};
+    LPs.forEach(lp => {
+        const marker = createRedMarker(lp.latitude, lp.longitude).addTo(map);
+        marker.bindPopup(`<b>${lp.name}</b><br>Lat: ${lp.latitude}<br>Long: ${lp.longitude}`);
+        lpMarkers[lp.name] = marker;
+    });
+
+    const QlpMarkers = {};
+    QLPs.forEach(qlp => {
+        const marker = createRedMarker(qlp.latitude, qlp.longitude).addTo(map);
+        marker.bindPopup(`<b>${qlp.name}</b><br>Lat: ${qlp.latitude}<br>Long: ${qlp.longitude}`);
+        QlpMarkers[qlp.name] = marker;
+    });
+
+    const SlpMarkers = {};
+    SLPs.forEach(slp => {
+        const marker = createRedMarker(slp.latitude, slp.longitude).addTo(map);
+        marker.bindPopup(`<b>${slp.name}</b><br>Lat: ${slp.latitude}<br>Long: ${slp.longitude}`);
+        SlpMarkers[slp.name] = marker;
+    });
+
+    const BlpMarkers = {};
+    BLPs.forEach(blp => {
+        const marker = createRedMarker(blp.latitude, blp.longitude).addTo(map);
+        marker.bindPopup(`<b>${blp.name}</b><br>Lat: ${blp.latitude}<br>Long: ${blp.longitude}`);
+        BlpMarkers[blp.name] = marker;
+    });
+
+    NP1s.forEach(np1 => {
+        const marker = createBlueMarker(np1.latitude, np1.longitude).addTo(map);
+        marker.bindPopup(`<b>${np1.name}</b><br>Lat: ${np1.latitude}<br>Long: ${np1.longitude}`);
+    });
+
+    NP2s.forEach(np2 => {
+        const marker = createBlueMarker(np2.latitude, np2.longitude).addTo(map);
+        marker.bindPopup(`<b>${np2.name}</b><br>Lat: ${np2.latitude}<br>Long: ${np2.longitude}`);
+    });
+    
+    NP3s.forEach(np3 => {
+        const marker = createBlueMarker(np3.latitude, np3.longitude).addTo(map);
+        marker.bindPopup(`<b>${np3.name}</b><br>Lat: ${np3.latitude}<br>Long: ${np3.longitude}`);
+    });
+
+    NP4s.forEach(np4 => {
+        const marker = createBlueMarker(np4.latitude, np4.longitude).addTo(map);
+        marker.bindPopup(`<b>${np4.name}</b><br>Lat: ${np4.latitude}<br>Long: ${np4.longitude}`);
+    });
+
+    NP5s.forEach(np5 => {
+        const marker = createBlueMarker(np5.latitude, np5.longitude).addTo(map);
+        marker.bindPopup(`<b>${np5.name}</b><br>Lat: ${np5.latitude}<br>Long: ${np5.longitude}`);
+    });
+
+    NP6s.forEach(np6 => {
+        const marker = createBlueMarker(np6.latitude, np6.longitude).addTo(map);
+        marker.bindPopup(`<b>${np6.name}</b><br>Lat: ${np6.latitude}<br>Long: ${np6.longitude}`);
+    });
+
+    QNP1s.forEach(qnp1 => {
+        const marker = createBlueMarker(qnp1.latitude, qnp1.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp1.name}</b><br>Lat: ${qnp1.latitude}<br>Long: ${qnp1.longitude}`);
+    });
+
+    QNP2s.forEach(qnp2 => {
+        const marker = createBlueMarker(qnp2.latitude, qnp2.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp2.name}</b><br>Lat: ${qnp2.latitude}<br>Long: ${qnp2.longitude}`);
+    });
+
+    QNP3s.forEach(qnp3 => {
+        const marker = createBlueMarker(qnp3.latitude, qnp3.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp3.name}</b><br>Lat: ${qnp3.latitude}<br>Long: ${qnp3.longitude}`);
+    });
+
+    QNP4s.forEach(qnp4 => {
+        const marker = createBlueMarker(qnp4.latitude, qnp4.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp4.name}</b><br>Lat: ${qnp4.latitude}<br>Long: ${qnp4.longitude}`);
+    });
+
+    QNP5s.forEach(qnp5 => {
+        const marker = createBlueMarker(qnp5.latitude, qnp5.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp5.name}</b><br>Lat: ${qnp5.latitude}<br>Long: ${qnp5.longitude}`);
+    });
+
+    QNP6s.forEach(qnp6 => {
+        const marker = createBlueMarker(qnp6.latitude, qnp6.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp6.name}</b><br>Lat: ${qnp6.latitude}<br>Long: ${qnp6.longitude}`);
+    });
+
+    QNP7s.forEach(qnp7 => {
+        const marker = createBlueMarker(qnp7.latitude, qnp7.longitude).addTo(map);
+        marker.bindPopup(`<b>${qnp7.name}</b><br>Lat: ${qnp7.latitude}<br>Long: ${qnp7.longitude}`);
+    });
+
+    BNP1s.forEach(bnp1 => {
+        const marker = createBlueMarker(bnp1.latitude, bnp1.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp1.name}</b><br>Lat: ${bnp1.latitude}<br>Long: ${bnp1.longitude}`);
+    });
+
+    BNP2s.forEach(bnp2 => {
+        const marker = createBlueMarker(bnp2.latitude, bnp2.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp2.name}</b><br>Lat: ${bnp2.latitude}<br>Long: ${bnp2.longitude}`);
+    });
+
+    BNP3s.forEach(bnp3 => {
+        const marker = createBlueMarker(bnp3.latitude, bnp3.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp3.name}</b><br>Lat: ${bnp3.latitude}<br>Long: ${bnp3.longitude}`);
+    });
+
+    BNP4s.forEach(bnp4 => {
+        const marker = createBlueMarker(bnp4.latitude, bnp4.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp4.name}</b><br>Lat: ${bnp4.latitude}<br>Long: ${bnp4.longitude}`);
+    });
+
+    BNP5s.forEach(bnp5 => {
+        const marker = createBlueMarker(bnp5.latitude, bnp5.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp5.name}</b><br>Lat: ${bnp5.latitude}<br>Long: ${bnp5.longitude}`);
+    });
+
+    BNP6s.forEach(bnp6 => {
+        const marker = createBlueMarker(bnp6.latitude, bnp6.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp6.name}</b><br>Lat: ${bnp6.latitude}<br>Long: ${bnp6.longitude}`);
+    });
+
+    BNP7s.forEach(bnp7 => {
+        const marker = createBlueMarker(bnp7.latitude, bnp7.longitude).addTo(map);
+        marker.bindPopup(`<b>${bnp7.name}</b><br>Lat: ${bnp7.latitude}<br>Long: ${bnp7.longitude}`);
+    });
+
+    // Create a legend
+    const legend = L.control({position: 'bottomright'});
+    
+    legend.onAdd = function(map) {
+        const div = L.DomUtil.create('div', 'legend');
+        div.innerHTML = `
+            <div class="legend-item">
+                <div class="legend-color" style="background: grey;"></div>
+                <span>Mamuric7 Telecommunications Corp.</span>
+            </div>    
+                <div class="legend-color" style="background: red;"></div>
+                <span>LP (Local Convergence Point)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: blue;"></div>
+                <span>NP (Network Access Point)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: blue; height: 2px; border-top: 1px dashed blue;"></div>
+                <span>Fiber Connection</span>
+            </div>
+        `;
+        return div;
+    };
+    
+    legend.addTo(map);
+    
+    // Variables to track connection visibility state
+    let connectionsVisible = false;
+    
+    // Add event listener for the toggle connections button
+    // document.getElementById('toggleConnections').addEventListener('click', function() {
+    //     if (connectionsVisible) {
+    //         map.removeLayer(connectionsLayerGroup);
+    //         connectionsVisible = false;
+    //         this.textContent = "Show LP-NP Connections";
+    //     } else {
+    //         // Clear any existing connections before creating new ones
+    //         connectionsLayerGroup.clearLayers();
+    //         createLP1toNP1Connections();
+    //         createLP2toNP2Connections();
+    //         createLP3toNP3Connections();
+    //         createLP4toNP4Connections();
+    //         createLP5toNP5Connections();
+    //         createLP6toNP6Connections();
+    //         connectionsVisible = true;
+    //         this.textContent = "Hide LP-NP Connections";
+    //     }
+    // });
+
+    document.getElementById('zoomIn').addEventListener('click', function() {
+        map.zoomIn();
+    });
+    
+    document.getElementById('zoomOut').addEventListener('click', function() {
+        map.zoomOut();
+    });
+    
+    document.getElementById('centerMap').addEventListener('click', function() {
+        map.setView([mamuricCoords.latitude, mamuricCoords.longitude], 15);
+    });
+    
+    // Function to parse CSV data - can be used to load more points in the future
+    function parseCSV(csvData) {
+        Papa.parse(csvData, {
+            header: true,
+            dynamicTyping: true,
+            complete: function(results) {
+                results.data.forEach(function(point) {
+                    if (point.Latitude && point.Longitude) {
+                        createRedMarker(point.Latitude, point.Longitude)
+                            .addTo(map)
+                            .bindPopup(`<b>${point.Name || 'Point'}</b><br>Lat: ${point.Latitude}<br>Long: ${point.Longitude}`);
+                    }
+                });
+            }
+        });
+    }
+    
+        
+    </script>
+    
+</body>
+
+</html>
